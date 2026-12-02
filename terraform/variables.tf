@@ -4,7 +4,7 @@ variable "cluster_name" {
   default     = "my-eks-cluster"
 }
 
-# Kubernetes version is only for terraform. for renovate, you need to check all the files that renovate will scan.
+# Kubernetes version is only for terraform. for renovate check all the files that renovate will scan.
 variable "kubernetes_version" {
   description = "Kubernetes version for the EKS cluster"
   type        = string
