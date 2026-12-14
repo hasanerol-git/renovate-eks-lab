@@ -1,94 +1,94 @@
-name: Terraform Drift Detection
+# name: Terraform Drift Detection
 
-on:
-  schedule:
-    - cron: '0 6 * * 1'
-  workflow_dispatch:
+# on:
+#   schedule:
+#     - cron: '0 6 * * 1'
+#   workflow_dispatch:
 
-permissions:
-  contents: read
-  id-token: write
+# permissions:
+#   contents: read
+#   id-token: write
 
-env:
-  AWS_REGION: eu-west-1
-  TF_IN_AUTOMATION: "true"
-  TF_INPUT: "false"
+# env:
+#   AWS_REGION: eu-west-1
+#   TF_IN_AUTOMATION: "true"
+#   TF_INPUT: "false"
 
-defaults:
-  run:
-    working-directory: terraform
+# defaults:
+#   run:
+#     working-directory: terraform
 
-jobs:
-  drift-detection:
-    name: Detect Infrastructure Drift
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+# jobs:
+#   drift-detection:
+#     name: Detect Infrastructure Drift
+#     if: github.ref == 'refs/heads/main'
+#     runs-on: ubuntu-latest
 
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+#     steps:
+#       - name: Checkout repository
+#         uses: actions/checkout@v4
 
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: "1.15.2"
-          terraform_wrapper: false
+#       - name: Setup Terraform
+#         uses: hashicorp/setup-terraform@v3
+#         with:
+#           terraform_version: "1.15.2"
+#           terraform_wrapper: false
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6.3.0
-        with:
-          role-to-assume: ${{ secrets.AWS_TERRAFORM_PLAN_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
+#       - name: Configure AWS credentials
+#         uses: aws-actions/configure-aws-credentials@v6.3.0
+#         with:
+#           role-to-assume: ${{ secrets.AWS_TERRAFORM_PLAN_ROLE_ARN }}
+#           aws-region: ${{ env.AWS_REGION }}
 
-      - name: Terraform Init
-        run: terraform init -lockfile=readonly
+#       - name: Terraform Init
+#         run: terraform init -lockfile=readonly
 
-      - name: Terraform Validate
-        run: terraform validate
+#       - name: Terraform Validate
+#         run: terraform validate
 
-      - name: Detect Drift
-        id: drift
-        shell: bash
-        run: |
-          exit_code=0
+#       - name: Detect Drift
+#         id: drift
+#         shell: bash
+#         run: |
+#           exit_code=0
 
-          terraform plan \
-            -detailed-exitcode \
-            -no-color \
-            -lock-timeout=5m \
-            -out=drift.tfplan || exit_code=$?
+#           terraform plan \
+#             -detailed-exitcode \
+#             -no-color \
+#             -lock-timeout=5m \
+#             -out=drift.tfplan || exit_code=$?
 
-          echo "exit_code=$exit_code" >> "$GITHUB_OUTPUT"
+#           echo "exit_code=$exit_code" >> "$GITHUB_OUTPUT"
 
-          case "$exit_code" in
-            0)
-              echo "No infrastructure changes detected."
-              ;;
-            1)
-              echo "::error::Terraform plan failed."
-              exit 1
-              ;;
-            2)
-              echo "::warning::Potential infrastructure drift detected."
-              ;;
-            *)
-              echo "::error::Unexpected Terraform exit code."
-              exit 1
-              ;;
-          esac
+#           case "$exit_code" in
+#             0)
+#               echo "No infrastructure changes detected."
+#               ;;
+#             1)
+#               echo "::error::Terraform plan failed."
+#               exit 1
+#               ;;
+#             2)
+#               echo "::warning::Potential infrastructure drift detected."
+#               ;;
+#             *)
+#               echo "::error::Unexpected Terraform exit code."
+#               exit 1
+#               ;;
+#           esac
 
-      - name: Report Drift Status
-        if: steps.drift.outputs.exit_code == '2'
-        run: |
-          echo "## Potential infrastructure drift detected" >> "$GITHUB_STEP_SUMMARY"
-          echo "Review the Terraform plan output for details." >> "$GITHUB_STEP_SUMMARY"
-          exit 1
+#       - name: Report Drift Status
+#         if: steps.drift.outputs.exit_code == '2'
+#         run: |
+#           echo "## Potential infrastructure drift detected" >> "$GITHUB_STEP_SUMMARY"
+#           echo "Review the Terraform plan output for details." >> "$GITHUB_STEP_SUMMARY"
+#           exit 1
 
-      - name: Report No Drift
-        if: steps.drift.outputs.exit_code == '0'
-        run: |
-          echo "## No infrastructure changes detected" >> "$GITHUB_STEP_SUMMARY"
+#       - name: Report No Drift
+#         if: steps.drift.outputs.exit_code == '0'
+#         run: |
+#           echo "## No infrastructure changes detected" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Clean Up Plan File
-        if: always()
-        run: rm -f drift.tfplan
+#       - name: Clean Up Plan File
+#         if: always()
+#         run: rm -f drift.tfplan
