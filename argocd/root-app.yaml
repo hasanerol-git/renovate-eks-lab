@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+  source:
+    repoURL: https://github.com/hasanerol-git/renovate-eks-lab.git
+    targetRevision: main
+    path: argocd/applications
+  # syncPolicy:
+  #   automated:
+  #     prune: true
+  #     selfHeal: true

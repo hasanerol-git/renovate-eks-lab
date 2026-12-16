@@ -29,6 +29,11 @@ resource "aws_eks_cluster" "main" {
   version                       = var.kubernetes_version
   bootstrap_self_managed_addons = false
 
+  access_config {
+    authentication_mode                         = "API_AND_CONFIG_MAP"
+    bootstrap_cluster_creator_admin_permissions = true
+  }
+
   vpc_config {
     subnet_ids              = aws_subnet.public[*].id
     endpoint_public_access  = true
