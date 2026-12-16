@@ -43,3 +43,4 @@ resource "aws_eks_access_policy_association" "github_terraform_plan_helm" {
     namespaces = ["argocd"]
   }
 }
+
