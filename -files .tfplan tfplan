@@ -1,0 +1,18 @@
+[33mcommit 0c3e0fcf9538cae264594276ade1b02509b516ea[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfeature/argocd-bootstrap[m[33m)[m
+Author: hasan <hasan.erol@vng.com>
+Date:   Wed Dec 16 14:55:00 2026 +0100
+
+    Bootstrap Argo CD and define third-party Kubernetes applications
+
+ .gitignore                               | 32 [32m+++++++++[m[31m---------[m
+ argocd/applications/kube-prometheus.yaml | 46 [32m+++++++++++++++++++++++++[m
+ argocd/applications/trivy-operator.yaml  | 36 [32m++++++++++++++++++++[m
+ argocd/root-app.yaml                     | 18 [32m++++++++++[m
+ terraform-kubernetes/.terraform.lock.hcl | 24 [32m+++++++++++++[m
+ terraform-kubernetes/argocd.tf           | 58 [32m++++++++++++++++++++++++++++++++[m
+ terraform-kubernetes/main.tf             |  9 [32m+++++[m
+ terraform-kubernetes/versions.tf         | 42 [32m+++++++++++++++++++++++[m
+ terraform/access.tf                      | 45 [32m+++++++++++++++++++++++++[m
+ terraform/eks.tf                         |  5 [32m+++[m
+ terraform/outputs.tf                     | 14 [32m++++++++[m
+ 11 files changed, 312 insertions(+), 17 deletions(-)
