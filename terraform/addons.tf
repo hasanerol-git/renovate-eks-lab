@@ -5,7 +5,7 @@ resource "aws_eks_addon" "vpc_cni" {
   addon_name   = "vpc-cni"
 
   # renovate: eksAddonsFilter={"kubernetesVersion":"1.35","addonName":"vpc-cni","region":"eu-west-1"}
-  addon_version = "v1.23.3-eksbuild.2"
+  addon_version = "v1.23.4-eksbuild.1"
 
   depends_on = [
     aws_eks_cluster.main
@@ -18,7 +18,7 @@ resource "aws_eks_addon" "kube_proxy" {
   addon_name   = "kube-proxy"
 
   # renovate: eksAddonsFilter={"kubernetesVersion":"1.35","addonName":"kube-proxy","region":"eu-west-1"}
-  addon_version = "v1.35.3-eksbuild.69"
+  addon_version = "v1.35.3-eksbuild.78"
 
   depends_on = [
     aws_eks_cluster.main
@@ -31,7 +31,7 @@ resource "aws_eks_addon" "coredns" {
   addon_name   = "coredns"
 
   # renovate: eksAddonsFilter={"kubernetesVersion":"1.35","addonName":"coredns","region":"eu-west-1"}
-  addon_version = "v1.14.7-eksbuild.35"
+  addon_version = "v1.14.7-eksbuild.44"
 
   depends_on = [
     aws_eks_node_group.main
