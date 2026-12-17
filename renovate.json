@@ -2,6 +2,7 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "automerge": false,
+  "prHourlyLimit": 0,
   "enabledManagers": [
     "custom.regex",
     "terraform",
@@ -27,6 +28,7 @@
   ],
   "packageRules": [
     {
+      "description": "Group AWS EKS managed add-ons",
       "matchDatasources": ["aws-eks-addon"],
       "groupName": "AWS EKS managed add-ons"
     },
@@ -47,6 +49,29 @@
       "matchManagers": ["argocd"],
       "matchDatasources": ["helm"],
       "enabled": true
+    },
+    {
+      "description": "Group non-breaking third-party Helm updates",
+      "matchManagers": ["argocd", "terraform"],
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["!argo-cd"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchIsBreaking": false,
+      "groupName": "Third-party Helm applications",
+      "groupSingleUpdates": true
+    },
+    {
+      "description": "Keep breaking Helm updates separate",
+      "matchDatasources": ["helm"],
+      "matchIsBreaking": true,
+      "groupName": null,
+      "labels": ["breaking-update"]
+    },
+    {
+      "description": "Keep Argo CD updates separate",
+      "matchDatasources": ["helm"],
+      "matchPackageNames": ["argo-cd"],
+      "groupName": null
     }
   ]
 }
