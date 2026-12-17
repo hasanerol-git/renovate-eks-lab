@@ -3,6 +3,10 @@ kind: Application
 metadata:
   name: kube-prometheus-stack
   namespace: argocd
+  annotations:
+    lifecycle.example.com/app-name: "prometheus-operator"
+    lifecycle.example.com/app-version: "v0.94.1"
+
 spec:
   project: default
 
