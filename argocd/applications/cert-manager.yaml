@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager
+  namespace: argocd
+  annotations:
+    lifecycle.example.com/app-name: "cert-manager"
+    lifecycle.example.com/app-version: "1.16.0"
+
+spec:
+  project: default
+
+  source:
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: "v1.16.0"
+    helm:
+      releaseName: cert-manager
+      values: |
+        crds:
+          enabled: true
+
+        replicaCount: 1
+
+        webhook:
+          replicaCount: 1
+
+        cainjector:
+          replicaCount: 1
+
+        prometheus:
+          enabled: true
+          servicemonitor:
+            enabled: false
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
