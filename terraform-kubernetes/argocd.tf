@@ -1,3 +1,6 @@
+# lifecycle: app-name=argo-cd
+# lifecycle: app-version=3.6.6
+
 resource "helm_release" "argocd" {
   name             = "argocd"
   repository       = "https://argoproj.github.io/argo-helm"
