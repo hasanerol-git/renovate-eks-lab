@@ -1,7 +1,17 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "enabledManagers": ["custom.regex"],
+  "automerge": false,
+  "enabledManagers": [
+    "custom.regex",
+    "terraform",
+    "argocd"
+  ],
+  "argocd": {
+    "managerFilePatterns": [
+      "/^argocd\\/applications\\/.*\\.ya?ml$/"
+    ]
+  },
   "customManagers": [
     {
       "customType": "regex",
@@ -19,6 +29,24 @@
     {
       "matchDatasources": ["aws-eks-addon"],
       "groupName": "AWS EKS managed add-ons"
+    },
+    {
+      "description": "Disable unrelated Terraform dependency updates",
+      "matchManagers": ["terraform"],
+      "enabled": false
+    },
+    {
+      "description": "Enable Terraform-managed Helm chart updates",
+      "matchManagers": ["terraform"],
+      "matchDatasources": ["helm"],
+      "matchDepTypes": ["helm_release"],
+      "enabled": true
+    },
+    {
+      "description": "Enable Argo CD-managed Helm chart updates",
+      "matchManagers": ["argocd"],
+      "matchDatasources": ["helm"],
+      "enabled": true
     }
   ]
 }
