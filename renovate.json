@@ -1,8 +1,10 @@
+
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "automerge": false,
   "prHourlyLimit": 0,
+  "dependencyDashboard": true,
   "enabledManagers": [
     "custom.regex",
     "terraform",
@@ -16,6 +18,7 @@
   "customManagers": [
     {
       "customType": "regex",
+      "description": "Extract AWS EKS add-on versions for version management",
       "managerFilePatterns": [
         "/^terraform\\/addons\\.tf$/"
       ],
@@ -24,6 +27,45 @@
       ],
       "datasourceTemplate": "aws-eks-addon",
       "versioningTemplate": "aws-eks-addon"
+    },
+    {
+      "customType": "regex",
+      "description": "Extract lifecycle versions from Argo CD Application annotations",
+      "managerFilePatterns": [
+        "/^argocd\\/applications\\/.*\\.ya?ml$/"
+      ],
+      "matchStrings": [
+        "lifecycle\\.example\\.com/(?<depName>[a-z0-9-]+):[ \\t]*\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "endoflife-date",
+      "versioningTemplate": "loose",
+      "depTypeTemplate": "application-lifecycle"
+    },
+    {
+      "customType": "regex",
+      "description": "Extract lifecycle versions from Terraform Helm comments",
+      "managerFilePatterns": [
+        "/^terraform-kubernetes\\/.*\\.tf$/"
+      ],
+      "matchStrings": [
+        "#[ \\t]*lifecycle:[ \\t]*(?<depName>[a-z0-9-]+)=(?<currentValue>[^\\s]+)"
+      ],
+      "datasourceTemplate": "endoflife-date",
+      "versioningTemplate": "loose",
+      "depTypeTemplate": "application-lifecycle"
+    },
+    {
+      "customType": "regex",
+      "description": "Extract AWS-managed EKS add-on versions for lifecycle monitoring",
+      "managerFilePatterns": [
+        "/^terraform\\/addons\\.tf$/"
+      ],
+      "matchStrings": [
+        "#[ \\t]*renovate:[ \\t]*eksAddonsFilter=\\{[^\\r\\n]*\"addonName\"[ \\t]*:[ \\t]*\"(?<depName>[^\"]+)\"[^\\r\\n]*\\}[ \\t]*\\r?\\n[ \\t]*addon_version[ \\t]*=[ \\t]*\"(?<currentValue>v?[0-9]+\\.[0-9]+\\.[0-9]+-eksbuild\\.[0-9]+)\""
+      ],
+      "datasourceTemplate": "endoflife-date",
+      "versioningTemplate": "loose",
+      "depTypeTemplate": "aws-addon-lifecycle"
     }
   ],
   "packageRules": [
@@ -72,6 +114,16 @@
       "matchDatasources": ["helm"],
       "matchPackageNames": ["argo-cd"],
       "groupName": null
+    },
+    {
+      "description": "Require manual approval for lifecycle dependency proposals",
+      "matchManagers": ["custom.regex"],
+      "matchDepTypes": [
+        "application-lifecycle",
+        "aws-addon-lifecycle"
+      ],
+      "dependencyDashboardApproval": true,
+      "automerge": false
     }
   ]
 }
