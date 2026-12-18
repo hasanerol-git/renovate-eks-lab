@@ -52,6 +52,7 @@ jobs:
           RENOVATE_ONBOARDING: "false"
           RENOVATE_REQUIRE_CONFIG: required
           AWS_REGION: eu-west-1
-          LOG_LEVEL: trace
-          
+          # LOG_LEVEL: trace
+          LOG_LEVEL: debug
+
           RENOVATE_DRY_RUN: "full"
