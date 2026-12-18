@@ -53,3 +53,5 @@ jobs:
           RENOVATE_REQUIRE_CONFIG: required
           AWS_REGION: eu-west-1
           LOG_LEVEL: debug
+          
+          RENOVATE_DRY_RUN: "full"
