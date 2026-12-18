@@ -55,4 +55,4 @@ jobs:
           # LOG_LEVEL: trace
           LOG_LEVEL: debug
 
-          RENOVATE_DRY_RUN: "full"
+          # RENOVATE_DRY_RUN: "full"
