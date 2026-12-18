@@ -5,7 +5,7 @@ metadata:
   namespace: argocd
   annotations:
     lifecycle.example.com/app-name: "cert-manager"
-    lifecycle.example.com/app-version: "1.16.0"
+    lifecycle.example.com/app-version: "1.16.5"
 
 spec:
   project: default
