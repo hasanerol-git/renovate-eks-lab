@@ -1,10 +1,11 @@
-
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
   "automerge": false,
   "prHourlyLimit": 0,
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "enabledManagers": [
     "custom.regex",
     "terraform",
@@ -35,7 +36,7 @@
         "/^argocd\\/applications\\/.*\\.ya?ml$/"
       ],
       "matchStrings": [
-        "lifecycle\\.example\\.com/(?<depName>[a-z0-9-]+):[ \\t]*\"(?<currentValue>[^\"]+)\""
+        "lifecycle\\.example\\.com/app-name:[ \\t]*\"(?<depName>[^\"]+)\"[ \\t]*\\r?\\n[ \\t]*lifecycle\\.example\\.com/app-version:[ \\t]*\"(?<currentValue>[^\"]+)\""
       ],
       "datasourceTemplate": "endoflife-date",
       "versioningTemplate": "loose",
@@ -48,7 +49,7 @@
         "/^terraform-kubernetes\\/.*\\.tf$/"
       ],
       "matchStrings": [
-        "#[ \\t]*lifecycle:[ \\t]*(?<depName>[a-z0-9-]+)=(?<currentValue>[^\\s]+)"
+        "#[ \\t]*lifecycle:[ \\t]*app-name=(?<depName>[^\\s]+)[ \\t]*\\r?\\n[ \\t]*#[ \\t]*lifecycle:[ \\t]*app-version=(?<currentValue>[^\\s]+)"
       ],
       "datasourceTemplate": "endoflife-date",
       "versioningTemplate": "loose",

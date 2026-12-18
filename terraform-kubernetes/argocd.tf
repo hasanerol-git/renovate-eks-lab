@@ -17,7 +17,7 @@ resource "helm_release" "argocd" {
     yamlencode({
       global = {
         image = {
-          tag = "v3.6.2"
+          tag = "v3.6.6"
         }
       }
 
