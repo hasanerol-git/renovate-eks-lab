@@ -1,0 +1,69 @@
+
+name: EOL Detection
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eol-detection
+  cancel-in-progress: false
+
+jobs:
+  eol-detection:
+    name: Detect application EOL
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    steps:
+
+      # Step 1: Checkout repository
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Step 2: Set up Python
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: scripts/requirements.txt
+
+      # Step 3: Install Python dependencies
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r scripts/requirements.txt
+
+      # Step 4: Execute EOL detection
+      - name: Run EOL detection
+        run: |
+          python scripts/eol_detection.py
+
+      # Step 5: Verify generated reports
+      - name: Verify reports
+        run: |
+          test -s reports/eol-report.json
+          test -s reports/eol-report.md
+
+      # Step 6: Publish Markdown report to workflow summary
+      - name: Publish workflow summary
+        run: |
+          cat reports/eol-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # Step 7: Upload generated reports
+      - name: Upload EOL reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: eol-reports
+          path: |
+            reports/eol-report.json
+            reports/eol-report.md
+          retention-days: 30
+          if-no-files-found: error
