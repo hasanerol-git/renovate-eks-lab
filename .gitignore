@@ -1,3 +1,11 @@
+# Automatically generated EOL reports
+/reports/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
 # Local .terraform directories
 .terraform/
 
